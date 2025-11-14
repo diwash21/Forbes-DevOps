@@ -1,20 +1,6 @@
 version: '3.8'
 
 services:
-  welcome-page:
-    build: ./welcome-page
-    container_name: welcome-page
-    networks:
-      - app-network
-
-  login-page:
-    build: ./login-page
-    container_name: login-page
-    environment:
-      - REACT_APP_API_BASE_URL=http://localhost/api
-    networks:
-      - app-network
-
   backend:
     build: ./backend
     container_name: backend
@@ -42,15 +28,15 @@ services:
       - app-network
 
   nginx:
-    build: ./nginx
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: /api
     container_name: nginx
     ports:
       - "80:80"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
-      - welcome-page
-      - login-page
       - backend
     networks:
       - app-network
